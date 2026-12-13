@@ -117,6 +117,37 @@ body.yt #coverWrap { display:none; }
 body.yt #left { flex-direction:column; align-items:stretch; gap:10px; }
 #tapBtn { position:absolute; right:12px; bottom:10px; display:none; }
 body.tapmode #tapBtn { display:grid; }
+
+/* ===== v2: Apple-like refinements, GL glass ===== */
+#app { transition:opacity .25s; } body.ovopen #app { opacity:0; pointer-events:none; }
+.glass { background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none; }
+body.nogl .glass { background:var(--chip); -webkit-backdrop-filter:blur(26px) saturate(1.7); backdrop-filter:blur(26px) saturate(1.7);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.14); }
+.card { background:transparent; border-radius:24px; }
+body.nogl .card { background:rgba(28,28,40,.72); }
+#panel { border-radius:24px; padding:14px 18px 10px; }
+.overlay { background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none; }
+body.nogl .overlay { background:rgba(8,8,14,.45); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.overlay.open .card { animation:pop .32s cubic-bezier(.2,.9,.3,1); }
+@keyframes pop { from { transform:scale(.95); } to { transform:scale(1); } }
+#top .ib, #beatChip { border-radius:12px; } .ib.txt { border-radius:12px; }
+#beatChip { height:38px; }
+#panel .ib { background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none; }
+#panel .ib.on, #panel .ib:active { background:var(--chip); box-shadow:none; }
+#panel .ib { border-radius:14px; }
+#bPlay { width:72px; height:72px; border-radius:50% !important; } #bPlay svg { width:38px; height:38px; }
+#track { height:5px; }
+#title { font-weight:700; letter-spacing:-.01em; }
+.line { font-weight:700; }
+.w { transition:transform .28s cubic-bezier(.25,.8,.3,1); }
+.line.active .w.cur { transform:translateY(-3px); filter:none; }
+.btn { border-radius:13px; } .seg button { border-radius:10px; }
+.card textarea { border-radius:12px; } .res { border-radius:12px; }
+#search, #ytKey { width:100%; padding:12px 14px; border:0; border-radius:12px; font-size:16px; background:rgba(255,255,255,.12); color:#fff; outline:none; }
+#ytKey { margin-top:4px; font:13px ui-monospace, Menlo, monospace; }
+.res .th.wide { width:80px; height:45px; }
+#resHead { margin:14px 4px 4px; font-size:13px; font-weight:700; opacity:.65; letter-spacing:.02em; }
+#resHead:empty { display:none; }
 </style>
 </head>
 <body>
@@ -135,15 +166,14 @@ body.tapmode #tapBtn { display:grid; }
 
   <div id="stage">
     <div id="left">
-      <div id="ytBox" data-squircle="22"><div id="ytFrame"></div></div>
-      <div id="coverWrap"><div id="cover" data-squircle="26%"><img id="coverImg" alt=""></div></div>
+      <div id="ytBox" data-squircle="12"><div id="ytFrame"></div></div>
+      <div id="coverWrap"><div id="cover" data-squircle="15%"><img id="coverImg" alt=""></div></div>
       <div id="meta"><h1 id="title">Nothing playing</h1><p id="artist">Open settings to connect</p></div>
     </div>
-    <div id="lyricsWrap"><div id="lyrics"></div><div id="lyStatus"></div>
-      <button class="ib txt" id="tapBtn">TAP</button></div>
+    <div id="lyricsWrap"><div id="lyrics"></div><div id="lyStatus"></div></div>
   </div>
 
-  <div id="panel" class="glass" data-squircle="34">
+  <div id="panel" class="glass">
     <div id="prog"><span id="tCur">0:00</span><div id="bar"><div id="track"><div id="fill"></div></div></div><span id="tRem">-0:00</span></div>
     <div id="ctrls">
       <button class="ib" id="bShuf" title="Shuffle"><svg class="s" viewBox="0 0 24 24"><path d="M4 7h3.5c5 0 4.5 10 9.5 10H20M4 17h3.5c1.6 0 2.7-.8 3.6-2M13 9.2c.9-1.4 2.2-2.2 4-2.2H20M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/></svg></button>
@@ -157,13 +187,13 @@ body.tapmode #tapBtn { display:grid; }
 </div>
 
 <!-- Settings / connect -->
-<div id="sheet" class="overlay"><div class="card glass" data-squircle="36">
+<div id="sheet" class="overlay"><div class="card glass">
   <h2>Squircle Lyrics</h2>
   <p class="note" style="margin-top:0">Apple Music control panel with live-colour background, animated lyrics and pronunciation.</p>
   <button class="btn" id="bComp" style="margin-top:16px">Companion mode — no token needed</button>
   <p class="note">Play music in your normal Music app. This page shows lyrics, pronunciation, cover colours and beat visuals next to it.</p>
-  <button class="btn ghost" id="bYT">YouTube mode — paste a link, no login</button>
-  <p class="note">Plays the video in YouTube’s official embedded player (it has to stay visible). The page can’t read its audio, so beat reaction uses the mic or tap tempo.</p>
+  <button class="btn ghost" id="bYT">YouTube mode — search or paste a link</button>
+  <p class="note">Plays the video in YouTube’s official embedded player (it has to stay visible). The page can’t read its audio, so beat reaction uses the microphone.</p>
   <section id="secConnect">
     <h3>Direct Apple Music control (needs developer token)</h3>
     <textarea id="tok" placeholder="Paste your MusicKit developer token (JWT)" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
@@ -173,20 +203,24 @@ body.tapmode #tapBtn { display:grid; }
   <button class="btn ghost" id="bDemo">Try demo mode (no login)</button>
   <h3>Beat reaction</h3>
   <div class="seg" id="segBeat">
-    <button data-mode="mic">Microphone</button><button data-mode="tap">Tap tempo</button><button data-mode="synth" id="segSynth" style="display:none">Demo synth</button><button data-mode="calm">Calm</button>
+    <button data-mode="mic">Microphone</button><button data-mode="synth" id="segSynth" style="display:none">Demo synth</button><button data-mode="calm">Calm</button>
   </div>
   <p class="note" id="beatNote"></p>
   <h3>Lyrics</h3>
   <label><input type="checkbox" id="chkPron" checked> Show pronunciation</label>
   <div class="row" style="margin-top:12px"><span>Timing</span><input type="range" id="offs" min="-1500" max="1500" step="50" value="0"><span id="offsV" style="width:64px;text-align:right">0 ms</span></div>
+  <h3>YouTube search (optional)</h3>
+  <input id="ytKey" type="text" placeholder="YouTube Data API key" spellcheck="false" autocapitalize="off" autocorrect="off">
+  <p class="note">A free key from Google Cloud (YouTube Data API v3) lets you search and browse trending music inside the app, so you don’t have to paste links. It stays on this device.</p>
   <button class="btn" id="bClose">Done</button>
 </div></div>
 
 <!-- Search -->
-<div id="searchSheet" class="overlay"><div class="card glass" data-squircle="36">
+<div id="searchSheet" class="overlay"><div class="card glass">
   <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="srTitle">Play something</h2><button class="ib" id="srClose" style="background:rgba(255,255,255,.14);color:#fff">✕</button></div>
   <div class="seg" style="margin-top:8px"><button id="tabSearch" class="on">Search</button><button id="tabRecent">Recently played</button></div>
   <input id="search" type="search" placeholder="Songs, artists…" autocomplete="off">
+  <div id="resHead"></div>
   <div id="results"></div>
 </div></div>
 
@@ -682,7 +716,7 @@ float snoise(vec3 v){
   vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
   return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
 }
-float fbm(vec3 p){ float a=0.6,s=0.0; for(int i=0;i<3;i++){ s+=a*snoise(p); p=p*1.9+vec3(7.1,3.3,5.7); a*=0.32; } return s; }
+float fbm(vec3 p){ float a=0.7,s=0.0; for(int i=0;i<3;i++){ s+=a*snoise(p); p=p*1.8+vec3(7.1,3.3,5.7); a*=0.25; } return s; }
 vec3 ramp(float t){
   t=clamp(t,0.0,0.9999)*4.0; float fl=floor(t); float f=t-fl; f=f*f*(3.0-2.0*f);
   vec3 c=uCol[4];
@@ -692,12 +726,12 @@ vec3 ramp(float t){
 void main(){
   vec2 p=(gl_FragCoord.xy-0.5*uRes)/min(uRes.x,uRes.y);
   float t=uTime;
-  vec3 q=vec3(p*0.5,t*0.09);
+  vec3 q=vec3(p*0.4,t*0.09);
   vec2 w=vec2(fbm(q),fbm(q+vec3(5.2,1.3,2.8)));
-  float amt=0.55+uBass*0.45+uBeat*0.2;
-  float n=fbm(vec3(p*0.6+amt*w,t*0.07+4.0));
-  float n2=snoise(vec3(p*0.38-w*0.3,t*0.045+9.0));
-  float m=0.5+n*0.85+n2*0.3;
+  float amt=0.45+uBass*0.35+uBeat*0.15;
+  float n=fbm(vec3(p*0.5+amt*w,t*0.07+4.0));
+  float n2=snoise(vec3(p*0.3-w*0.3,t*0.045+9.0));
+  float ang=t*0.05; float x=(n*1.1+n2*0.45+dot(p,vec2(cos(ang),sin(ang)))*0.55)*2.0; float m=0.5+0.5*(x/(1.0+abs(x)));
   m+=uBeat*0.14+uBass*0.08;
   vec3 col=ramp(m);
   vec2 gp=p-vec2(0.0,0.05);
@@ -712,28 +746,126 @@ void main(){
   gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
 }`;
 
-const BG = { gl: null, loc: {}, ok: false };
+const FS_COMP = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D uScene; uniform vec2 uRes; uniform vec2 uCss; uniform float uScale, uTime, uDim, uBeat; uniform int uN;
+uniform vec4 uRect[3]; uniform vec4 uA[3]; uniform vec4 uB[3]; uniform vec3 uTint[3];
+float sdBox(vec2 p, vec2 hb, float r, float n){
+  vec2 q=abs(p)-(hb-r); vec2 qc=max(q,1e-4);
+  float l=pow(pow(qc.x,n)+pow(qc.y,n),1.0/n);
+  float inside=min(max(q.x,q.y),0.0);
+  float corner=(q.x>0.0&&q.y>0.0)?l:max(max(q.x,q.y),0.0);
+  return corner+inside-r;
+}
+vec3 sceneAt(vec2 s){ return texture2D(uScene,vec2(s.x/uCss.x,1.0-s.y/uCss.y)).rgb; }
+vec3 blurAt(vec2 s,float fr){
+  if(fr<0.5) return sceneAt(s);
+  vec3 a=vec3(0.0);
+  for(int k=0;k<12;k++){ float fk=float(k); float ang=fk*2.39996; float rr=sqrt((fk+0.5)/12.0)*fr; a+=sceneAt(s+vec2(cos(ang),sin(ang))*rr); }
+  return a/12.0;
+}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uScale;
+  vec3 col=sceneAt(p)*(1.0-uDim);
+  for(int i=0;i<3;i++){
+    if(i>=uN) break;
+    vec2 c=uRect[i].xy; vec2 hb=uRect[i].zw; vec2 lp=p-c;
+    float rad=uA[i].x; float n=uA[i].y; float bevel=uA[i].z; float bw=max(uA[i].w,1.0);
+    float d=sdBox(lp,hb,rad,n);
+    if(d>40.0) continue;
+    if(d>0.0){
+      float sh=sdBox(lp-vec2(0.0,10.0),hb,rad,n);
+      col*=1.0-uB[i].z*smoothstep(36.0,0.0,max(sh,0.0));
+      continue;
+    }
+    float t=clamp(-d/bw,0.0,1.0);
+    vec2 e=vec2(1.0,0.0);
+    vec2 g=vec2(sdBox(lp+e.xy,hb,rad,n)-sdBox(lp-e.xy,hb,rad,n), sdBox(lp+e.yx,hb,rad,n)-sdBox(lp-e.yx,hb,rad,n));
+    vec2 nrm=g/max(length(g),1e-4);
+    float bend=pow(1.0-t,2.4);
+    vec2 off=nrm*bend*bevel;
+    float fr=uB[i].y; float ab=0.32;
+    vec3 lens;
+    lens.r=blurAt(c+lp+off*(1.0+ab*0.9),fr).r;
+    lens.g=blurAt(c+lp+off,fr).g;
+    lens.b=blurAt(c+lp+off*(1.0-ab*0.9),fr).b;
+    float lum=dot(lens,vec3(0.299,0.587,0.114));
+    lens=mix(vec3(lum),lens,1.22);
+    lens=mix(lens,uTint[i],uB[i].x);
+    lens+=0.035+uBeat*0.03;
+    float edge=pow(1.0-t,4.0);
+    float s1=pow(max(dot(nrm,normalize(vec2(-0.55,-0.85))),0.0),2.5)*edge;
+    float s2=pow(max(dot(nrm,normalize(vec2(0.55,0.85))),0.0),2.5)*edge*0.45;
+    float rim=smoothstep(-1.6,0.0,d)*0.28;
+    lens+=s1*0.9+s2+rim;
+    col=mix(col,lens,smoothstep(0.7,-0.7,d));
+  }
+  col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+uTime)*43758.5453)-0.5)/255.0;
+  gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
+}`;
+
+const BG = { gl: null, ok: false, A: {}, B: {}, fbo: null, tex: null, fw: 0, fh: 0 };
 (function initBG() {
   const cv = $('#bg');
   const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }) || cv.getContext('experimental-webgl');
-  if (!gl) { cv.style.display = 'none'; return; }
+  if (!gl) { document.body.classList.add('nogl'); cv.style.display = 'none'; return; }
   try {
-    const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-    const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
-    gl.useProgram(pr);
+    const mk = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+    const prog = fs => { const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); return pr; };
+    const pa = prog(FS), pb = prog(FS_COMP);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
-    const a = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    ['uRes','uTime','uBeat','uBass','uMid','uCol[0]'].forEach(n => BG.loc[n] = gl.getUniformLocation(pr, n));
-    BG.gl = gl; BG.ok = true;
-  } catch (e) { console.error(e); cv.style.display = 'none'; }
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const loc = (pr, names) => { const o = {}; names.forEach(n => o[n] = gl.getUniformLocation(pr, n)); return o; };
+    BG.pa = pa; BG.pb = pb;
+    BG.A = loc(pa, ['uRes','uTime','uBeat','uBass','uMid','uCol[0]']);
+    BG.B = loc(pb, ['uScene','uRes','uCss','uScale','uTime','uDim','uBeat','uN','uRect[0]','uA[0]','uB[0]','uTint[0]']);
+    BG.fbo = gl.createFramebuffer(); BG.gl = gl; BG.ok = true;
+  } catch (e) { console.error(e); document.body.classList.add('nogl'); cv.style.display = 'none'; }
 })();
 function sizeBG() {
-  if (!BG.ok) return; const cv = $('#bg');
-  let sc = Math.min(window.devicePixelRatio || 1, 2) * 0.5; const W = window.innerWidth, H = window.innerHeight;
-  while (W * H * sc * sc > 700000 && sc > 0.2) sc *= 0.9;
-  const w = Math.max(2, Math.round(W * sc)), h = Math.max(2, Math.round(H * sc));
-  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; BG.gl.viewport(0, 0, w, h); }
+  if (!BG.ok) return; const cv = $('#bg'), gl = BG.gl; const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let sc = dpr; while (W * H * sc * sc > 2400000 && sc > 0.5) sc *= 0.92;
+  const cw = Math.max(2, Math.round(W * sc)), ch = Math.max(2, Math.round(H * sc));
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  let lo = dpr * 0.5; while (W * H * lo * lo > 600000 && lo > 0.2) lo *= 0.9;
+  const fw = Math.max(2, Math.round(W * lo)), fh = Math.max(2, Math.round(H * lo));
+  if (fw !== BG.fw || fh !== BG.fh || !BG.tex) {
+    BG.fw = fw; BG.fh = fh; if (BG.tex) gl.deleteTexture(BG.tex); BG.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, BG.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fw, fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, BG.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, BG.tex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+}
+
+/* glass panels: the control panel + any open popup are drawn by the shader (real refraction of the live background) */
+function glassList() {
+  const out = [], light = document.body.classList.contains('lightbg');
+  const add = (el, o) => { const r = el.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return; const hw = r.width / 2, hh = r.height / 2;
+    out.push({ rect: [r.left + hw, r.top + hh, hw, hh], a: [Math.min(o.rad, hw, hh), o.n, o.bevel, o.bw], b: [o.tintA, o.frost, o.shadow, 0], tint: o.tint }); };
+  if (!document.querySelector('.overlay.open')) add($('#panel'), { rad: 24, n: 3.2, bevel: 20, bw: 16, tintA: 0.10, frost: 2.5, shadow: 0.25, tint: light ? [0, 0, 0] : [1, 1, 1] });
+  ['#sheet', '#searchSheet'].forEach(id => { const ov = $(id); if (ov.classList.contains('open')) add(ov.querySelector('.card'), { rad: 26, n: 3.2, bevel: 24, bw: 20, tintA: 0.42, frost: 6, shadow: 0.35, tint: [0.05, 0.05, 0.09] }); });
+  return out.slice(0, 3);
+}
+const GR_ = { rect: new Float32Array(12), a: new Float32Array(12), b: new Float32Array(12), t: new Float32Array(9) };
+function drawBG(glass, dim, now) {
+  const gl = BG.gl, cv = $('#bg'), A = BG.A, B = BG.B, W = window.innerWidth, H = window.innerHeight;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, BG.fbo); gl.viewport(0, 0, BG.fw, BG.fh); gl.useProgram(BG.pa);
+  for (let i = 0; i < 5; i++) { U[i * 3] = pal[i][0]; U[i * 3 + 1] = pal[i][1]; U[i * 3 + 2] = pal[i][2]; }
+  gl.uniform2f(A.uRes, BG.fw, BG.fh); gl.uniform1f(A.uTime, flow); gl.uniform1f(A.uBeat, Beat.env); gl.uniform1f(A.uBass, Beat.bass); gl.uniform1f(A.uMid, Beat.mid);
+  gl.uniform3fv(A['uCol[0]'], U); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(BG.pb);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, BG.tex); gl.uniform1i(B.uScene, 0);
+  gl.uniform2f(B.uRes, cv.width, cv.height); gl.uniform2f(B.uCss, W, H); gl.uniform1f(B.uScale, cv.width / W); gl.uniform1f(B.uTime, now / 1000);
+  gl.uniform1f(B.uDim, dim); gl.uniform1f(B.uBeat, Beat.env);
+  glass.forEach((g, i) => { GR_.rect.set(g.rect, i * 4); GR_.a.set(g.a, i * 4); GR_.b.set(g.b, i * 4); GR_.t.set(g.tint, i * 3); });
+  gl.uniform1i(B.uN, glass.length); gl.uniform4fv(B['uRect[0]'], GR_.rect); gl.uniform4fv(B['uA[0]'], GR_.a); gl.uniform4fv(B['uB[0]'], GR_.b); gl.uniform3fv(B['uTint[0]'], GR_.t);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 
 /* palette ------------------------------------------------------------- */
@@ -847,12 +979,20 @@ function parseYT(t, a) {
   return { artist: String(a || '').replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').trim(), title: s };
 }
 const normS = x => String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const decodeHTML = t => { const e = document.createElement('textarea'); e.innerHTML = t; return e.value; };
+async function ytApi(path, params) {
+  const key = store.get('ytkey', ''); if (!key) throw new Error('NOKEY');
+  const u = new URL('https://www.googleapis.com/youtube/v3/' + path); Object.keys(params).forEach(k => u.searchParams.set(k, params[k])); u.searchParams.set('key', key);
+  const r = await fetch(u); const j = await r.json(); if (j.error) throw new Error(j.error.message || 'YouTube API error'); return j;
+}
+const ytRows = items => items.map(it => { const id = typeof it.id === 'string' ? it.id : (it.id && it.id.videoId); const sn = it.snippet || {}; const th = (sn.thumbnails && (sn.thumbnails.medium || sn.thumbnails.default) || {}).url || '';
+  return { id, title: decodeHTML(sn.title || ''), artist: decodeHTML(sn.channelTitle || ''), art: th, wide: true }; }).filter(x => x.id);
 class YouTubePlayer {
   constructor() { this.kind = 'yt'; this.yt = null; this.cur = null; this.state = -1; this.hist = store.get('ythist', []); this.pending = null; }
   async init() {
     await loadYT();
     await new Promise(res => { this.yt = new window.YT.Player('ytFrame', { width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 1 },
-      events: { onReady: () => res(), onStateChange: e => { this.state = e.data; if (e.data === 1 || e.data === 2 || e.data === 5) this.meta(); } } }); });
+      events: { onReady: () => res(), onError: e => { setStatus(e.data === 153 || e.data === 152 ? 'YouTube refuses to play this page from a local file (error ' + e.data + '). Put the page online over https (e.g. GitHub Pages) and open that link.' : 'YouTube player error ' + e.data + ' (the video may not allow embedding).'); }, onStateChange: e => { this.state = e.data; if (e.data === 1 || e.data === 2 || e.data === 5) this.meta(); } } }); });
   }
   async meta() {
     const d = this.yt.getVideoData ? this.yt.getVideoData() : null; if (!d || !d.video_id || !d.title) { setTimeout(() => this.meta(), 700); return; }
@@ -866,7 +1006,7 @@ class YouTubePlayer {
     } catch (e) {}
     this.pending = null; const now = this.yt.getVideoData(); if (!now || now.video_id !== id) return;
     this.cur = { id, title, artist, album, duration: this.yt.getDuration() || 0, art, colors: null };
-    this.hist = [{ id, title, artist, art: 'https://i.ytimg.com/vi/' + id + '/default.jpg' }].concat(this.hist.filter(x => x.id !== id)).slice(0, 20); store.set('ythist', this.hist);
+    this.hist = [{ id, title, artist, art: 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg', wide: true }].concat(this.hist.filter(x => x.id !== id)).slice(0, 20); store.set('ythist', this.hist);
   }
   get time() { return this.yt && this.yt.getCurrentTime ? (this.yt.getCurrentTime() || 0) : 0; }
   get duration() { return this.yt && this.yt.getDuration ? (this.yt.getDuration() || 0) : 0; }
@@ -875,7 +1015,14 @@ class YouTubePlayer {
   async play() { this.yt.playVideo(); } async pause() { this.yt.pauseVideo(); }
   async next() { openOv('#searchSheet'); loadResults(); } async prev() { this.yt.seekTo(0, true); }
   seek(t) { this.yt.seekTo(t, true); } setVolume(v) { try { this.yt.setVolume(v * 100); } catch (e) {} }
-  async search(q) { const id = ytId(q); return id ? [{ id, title: 'Play this video', artist: id, art: 'https://i.ytimg.com/vi/' + id + '/default.jpg' }] : []; }
+  async search(q) {
+    const id = ytId(q); if (id) return [{ id, title: 'Play this video', artist: id, art: 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg', wide: true }];
+    const j = await ytApi('search', { part: 'snippet', type: 'video', videoCategoryId: '10', videoEmbeddable: 'true', maxResults: 20, q }); return ytRows(j.items || []);
+  }
+  async trending() {
+    if (this._tr) return this._tr; const region = ((navigator.language || 'en-US').split('-')[1] || 'US').toUpperCase();
+    const j = await ytApi('videos', { part: 'snippet', chart: 'mostPopular', videoCategoryId: '10', regionCode: region, maxResults: 20 }); return (this._tr = ytRows(j.items || []));
+  }
   async recent() { return this.hist; }
   async playResult(r) { this.cur = null; this.yt.loadVideoById(r.id); }
 }
@@ -1014,8 +1161,7 @@ function updateLyrics(t, dt) {
   if (S.idx >= 0) {
     const ln = lines[S.idx], pr = clamp((tt - ln.t) / (ln.dur || 2), 0, 1);
     S.wordInfo.forEach((wi, k) => { const p = clamp((pr - wi.a) / Math.max(0.001, wi.b - wi.a), 0, 1); const el = ln.toks[k].el;
-      el.style.setProperty('--p', p.toFixed(3)); const cur = p > 0 && p < 1; if (cur !== el.classList.contains('cur')) el.classList.toggle('cur', cur); });
-    if (S.activeInner) S.activeInner.style.transform = 'scale(' + (1 + Beat.env * 0.028 + Beat.bass * 0.01).toFixed(4) + ')';
+      el.style.setProperty('--p', p.toFixed(3)); const up = p > 0; if (up !== el.classList.contains('cur')) el.classList.toggle('cur', up); });
   }
   // critically damped spring for scrolling
   const tgt = S.scrollT || 0, k = 70, c = 2 * Math.sqrt(k);
@@ -1068,8 +1214,7 @@ function setBeatUI() {
   const names = { mic: 'mic', tap: 'tap', synth: 'demo', calm: 'calm' };
   $('#beatTxt').textContent = 'Beat: ' + names[m] + (Beat.bpm && m !== 'calm' ? ' · ' + Math.round(Beat.bpm) : '');
   document.querySelectorAll('#segBeat button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
-  const notes = { mic: 'Listens through the microphone. Apple Music audio is copy-protected, so a web page can’t read it directly – this works when the music plays out loud (speakers). With headphones use Tap tempo. On iPhone, opening the mic can pause the Music app – then use Tap tempo, or run this page on a second device.',
-    tap: 'Tap the TAP button on the beat for a few beats; the pulse then continues at that tempo.', synth: 'Analysing the demo’s own built-in synth beat.', calm: 'Slow breathing colour, no beat reaction.' };
+  const notes = { mic: 'Listens through the microphone while the music plays out loud (speakers). A web page can’t read Apple Music or YouTube audio directly. On iPhone the mic may lower or pause the audio.', synth: 'Analysing the demo’s own built-in synth beat.', calm: 'Slow, smooth colour flow without beat reaction.' };
   $('#beatNote').textContent = Beat.err || notes[m];
 }
 
@@ -1077,11 +1222,10 @@ function setBeatUI() {
    7. MAIN LOOP
    ===================================================================== */
 const U = new Float32Array(15);
-let lastNow = performance.now(), flow = 0, lastBpmUI = 0;
+let lastNow = performance.now(), flow = 0, lastBpmUI = 0, dim = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
   const p = S.player, playing = !!(p && p.playing);
-  Beat.update(dt, playing);
 
   // track change polling (Apple)
   if (p) { const it = p.item; const id = it ? it.id : null; if (id !== S.trackId) onTrack(it); }
@@ -1089,16 +1233,11 @@ function frame(now) {
   // palette easing
   const k = 1 - Math.exp(-dt * 2.4);
   for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) pal[i][j] += (palT[i][j] - pal[i][j]) * k;
-  flow += dt * (0.5 + Beat.env * 1.5 + Beat.bass * 0.8);
+  flow += dt * (0.8 + Beat.env * 1.5 + Beat.bass * 0.8);
 
-  if (BG.ok) {
-    const gl = BG.gl, L = BG.loc; const cv = $('#bg');
-    for (let i = 0; i < 5; i++) { U[i * 3] = pal[i][0]; U[i * 3 + 1] = pal[i][1]; U[i * 3 + 2] = pal[i][2]; }
-    gl.uniform2f(L.uRes, cv.width, cv.height); gl.uniform1f(L.uTime, flow); gl.uniform1f(L.uBeat, Beat.env); gl.uniform1f(L.uBass, Beat.bass); gl.uniform1f(L.uMid, Beat.mid);
-    gl.uniform3fv(L['uCol[0]'], U); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  } else {
-    document.body.style.background = 'linear-gradient(135deg,' + pal.map(c => 'rgb(' + c.map(v => Math.round(v * 255)).join(',') + ')').join(',') + ')';
-  }
+  { const anyOpen = !!document.querySelector('.overlay.open'); document.body.classList.toggle('ovopen', anyOpen); dim += ((anyOpen ? 0.3 : 0) - dim) * (1 - Math.exp(-dt * 9)); }
+  if (BG.ok) drawBG(glassList(), dim, now);
+  else document.body.style.background = 'linear-gradient(135deg,' + pal.map(c => 'rgb(' + c.map(v => Math.round(v * 255)).join(',') + ')').join(',') + ')';
 
   // theme (dark text on bright covers)
   themeAcc += dt; if (themeAcc > 0.5) { themeAcc = 0; const wt = [0.1, 0.2, 0.3, 0.25, 0.15]; const lum = pal.reduce((a, c, i) => a + lumOf(c) * wt[i], 0) * 0.95; const was = document.body.classList.contains('lightbg'); document.body.classList.toggle('lightbg', lum > (was ? 0.4 : 0.46)); }
@@ -1133,7 +1272,6 @@ function setPron(v) { S.pron = v; store.set('pron', v); document.body.classList.
 $('#offs').oninput = e => { S.offset = +e.target.value; store.set('offset', S.offset); $('#offsV').textContent = (S.offset > 0 ? '+' : '') + S.offset + ' ms'; };
 
 document.querySelectorAll('#segBeat button').forEach(b => b.onclick = async () => { await Beat.setMode(b.dataset.mode); setBeatUI(); });
-$('#tapBtn').addEventListener('pointerdown', e => { e.preventDefault(); Beat.tap(); });
 
 // seek bar
 (function () { const bar = $('#bar'); let down = false;
@@ -1147,21 +1285,34 @@ document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(document.a
 
 // search
 let searchTimer = 0;
-$('#search').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(loadResults, 350); });
+$('#search').addEventListener('input', () => { clearTimeout(searchTimer); const p = S.player, v = $('#search').value.trim(); if (p && p.kind === 'yt' && v && !ytId(v)) return; searchTimer = setTimeout(loadResults, 350); });
+$('#search').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(searchTimer); loadResults(); $('#search').blur(); } });
 $('#tabSearch').onclick = () => { S.tab = 'search'; $('#tabSearch').classList.add('on'); $('#tabRecent').classList.remove('on'); $('#search').style.display = ''; loadResults(); };
 $('#tabRecent').onclick = () => { S.tab = 'recent'; $('#tabRecent').classList.add('on'); $('#tabSearch').classList.remove('on'); $('#search').style.display = 'none'; loadResults(); };
 async function loadResults() {
-  const p = S.player; if (!p) return; const box = $('#results'); box.textContent = ''; $('#search').placeholder = p.kind === 'yt' ? 'Paste a YouTube link…' : 'Songs, artists…';
-  try {
-    const q = $('#search').value.trim(); let list;
-    if (S.tab === 'recent') list = await p.recent(); else list = q ? await p.search(q) : (p.kind === 'demo' ? await p.search('') : (p.kind === 'yt' || p.kind === 'companion') ? await p.recent() : []);
-    S.results = list;
-    if (!list.length) { const d = document.createElement('p'); d.className = 'note'; d.textContent = S.tab === 'recent' ? 'Nothing here yet.' : (p.kind === 'yt' ? 'Paste a YouTube link (or video ID) above.' : 'Type a song or artist to search.'); box.appendChild(d); return; }
+  const p = S.player; if (!p) return; const box = $('#results'); box.textContent = ''; const head = $('#resHead'); head.textContent = '';
+  $('#search').placeholder = p.kind === 'yt' ? 'Search YouTube music or paste a link…' : 'Songs, artists…';
+  const note = (t, btn) => { const d = document.createElement('p'); d.className = 'note'; d.textContent = t; box.appendChild(d);
+    if (btn) { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = 'Open settings'; b.onclick = () => { closeOv('#searchSheet'); openOv('#sheet'); }; box.appendChild(b); } };
+  const render = list => { S.results = list;
     list.forEach(r => { const b = document.createElement('button'); b.className = 'res';
-      const th = document.createElement('div'); th.className = 'th'; th.setAttribute('data-squircle', '28%'); if (r.art) { const im = document.createElement('img'); im.src = r.art; im.alt = ''; th.appendChild(im); }
+      const th = document.createElement('div'); th.className = 'th' + (r.wide ? ' wide' : ''); th.setAttribute('data-squircle', r.wide ? '12' : '18%'); if (r.art) { const im = document.createElement('img'); im.src = r.art; im.alt = ''; th.appendChild(im); }
       const tx = document.createElement('div'); tx.className = 'tx'; const t1 = document.createElement('b'); t1.textContent = r.title; const t2 = document.createElement('span'); t2.textContent = r.artist; tx.appendChild(t1); tx.appendChild(t2);
-      b.appendChild(th); b.appendChild(tx); b.onclick = () => guard(async () => { closeOv('#searchSheet'); await p.playResult(r, list); }); box.appendChild(b); });
-  } catch (e) { const d = document.createElement('p'); d.className = 'note'; d.textContent = 'Search failed: ' + (e && e.message || e); box.appendChild(d); }
+      b.appendChild(th); b.appendChild(tx); b.onclick = () => guard(async () => { closeOv('#searchSheet'); await p.playResult(r, list); }); box.appendChild(b); }); };
+  const q = $('#search').value.trim();
+  try {
+    let list;
+    if (S.tab === 'recent') { list = await p.recent(); head.textContent = 'Recently played'; }
+    else if (q) { list = await p.search(q); head.textContent = (p.kind === 'yt' && ytId(q)) ? '' : 'Results'; }
+    else if (p.kind === 'demo') list = await p.search('');
+    else if (p.kind === 'yt') { list = await p.trending(); head.textContent = 'Trending music'; }
+    else if (p.kind === 'companion') { list = await p.recent(); head.textContent = 'Recently chosen'; }
+    else list = [];
+    if (!list.length) note(S.tab === 'recent' ? 'Nothing here yet.' : (p.kind === 'yt' ? 'Paste a YouTube link above, or search.' : 'Type a song or artist to search.')); else render(list);
+  } catch (e) {
+    if (e && e.message === 'NOKEY') { note('To search and browse YouTube here, add a free YouTube API key in settings. Until then you can paste a video link above.', true); try { const rec = await p.recent(); if (rec.length) { head.textContent = 'Recently played'; render(rec); } } catch (x) {} }
+    else note('Search failed: ' + (e && e.message || e));
+  }
 }
 
 // demo
@@ -1174,6 +1325,7 @@ window.__demoStart = () => $('#bDemo').click();
 $('#bComp').onclick = () => { const p = new CompanionPlayer(); setPlayer(p); closeOv('#sheet'); $('#tabSearch').click(); openOv('#searchSheet'); $('#search').focus(); };
 
 $('#bYT').onclick = async () => {
+  if (location.protocol === 'file:') alert('Heads up: YouTube only plays inside pages served over https, not from a local file. Host this page online first (e.g. GitHub Pages), then YouTube mode will work.');
   document.body.classList.add('yt'); closeOv('#sheet'); const p = new YouTubePlayer();
   try { await p.init(); setPlayer(p); $('#tabSearch').click(); openOv('#searchSheet'); $('#search').focus(); }
   catch (e) { document.body.classList.remove('yt'); openOv('#sheet'); $('#connMsg').textContent = 'YouTube mode failed: ' + (e && e.message || e); }
@@ -1199,11 +1351,14 @@ $('#bConnect').onclick = async () => {
 // init
 setPron(S.pron); $('#offs').value = S.offset; $('#offs').oninput({ target: $('#offs') });
 $('#tok').value = store.get('token', '');
+$('#ytKey').value = store.get('ytkey', ''); $('#ytKey').addEventListener('input', e => store.set('ytkey', e.target.value.trim()));
 Beat.mode = 'calm'; setBeatUI();
 sizeBG(); window.addEventListener('resize', () => { sizeBG(); S.scroll = S.scrollT || 0; S.scrollV = 0; S.idx = -2; });
 try { if (navigator.wakeLock) document.addEventListener('visibilitychange', () => {}); } catch (e) {}
 window.addEventListener('pointerdown', function once() { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} window.removeEventListener('pointerdown', once); });
 openOv('#sheet');
+let lastBeatT = performance.now();
+setInterval(() => { const n = performance.now(), d = Math.min(0.05, (n - lastBeatT) / 1000); lastBeatT = n; const pl = S.player; Beat.update(d, !!(pl && pl.playing)); }, 20);
 requestAnimationFrame(frame);
 window.SL = { romanHangul, romanKana, romanCyr, romanGreek, tokenize, Beat, S, paletteFromPixels, get pal() { return pal; } };
 })();
